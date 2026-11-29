@@ -1,0 +1,1 @@
+{ "name": "loglens", "version": "1.0.0", "description": "Web server access log analyzer (demo project by Ahmad Samir)", "bin": { "loglens": "loglens.js" }, "scripts": { "test": "node --test" }, "license": "MIT" }
