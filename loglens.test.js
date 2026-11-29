@@ -1,0 +1,10 @@
+const test = require('node:test'), assert = require('node:assert');
+const { parseLine, analyze, report } = require('./loglens');
+const L1 = '41.1.1.1 - - [29/Nov/2026:10:05:01 +0200] "GET /a?x=1 HTTP/1.1" 200 500';
+const L2 = '41.1.1.2 - - [29/Nov/2026:10:06:01 +0200] "POST /b HTTP/1.1" 404 -';
+test('parses a line and strips the query', () => { const r = parseLine(L1); assert.strictEqual(r.path, '/a'); assert.strictEqual(r.status, 200); assert.strictEqual(r.bytes, 500); });
+test('dash bytes become 0', () => assert.strictEqual(parseLine(L2).bytes, 0));
+test('garbage returns null', () => assert.strictEqual(parseLine('hello'), null));
+test('analyze counts and error rate', () => { const s = analyze([L1, L2, 'junk', ''].join('\n')); assert.strictEqual(s.total, 2); assert.strictEqual(s.bad, 1); assert.strictEqual(s.classes['4xx'], 1); assert.match(report(s), /Error rate: 50.0%/); });
+test('empty input is handled', () => assert.match(report(analyze('')), /No valid log lines/));
+test('busiest hour', () => assert.match(report(analyze(L1 + '\n' + L2)), /Busiest hour: 10:00/));
